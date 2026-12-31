@@ -33,6 +33,6 @@ jobs:
           docker start -a tests
       - name: Add-on start en dashboard antwoordt
         run: |
-          docker run -d --name run addon
+          docker run -d --name run -v /data addon  # Home Assistant koppelt /data zelf
           for i in $(seq 20); do docker exec run python3 -c "import urllib.request as u; assert b'Grote verbruikers' in u.urlopen('http://127.0.0.1:8099/').read(); u.urlopen('http://127.0.0.1:8099/api/state').read()" && exit 0; sleep 1; done
           docker logs run; exit 1
