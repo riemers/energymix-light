@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grote verbruikers</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f4f5f7; --card: #ffffff; --text: #191919; --muted: #5f6368; --line: #e3e5e8; --soft: #eef0f3;
+  --accent: #1f6fd0; --on-accent: #ffffff; --ok: #14722a; --ok-bg: #e2f4e6; --warn: #7a4b00; --warn-bg: #fff1d6;
+  --p1: #257de0; --p2: #f47230; --p3: #00b894;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #111111; --card: #191919; --text: #efefef; --muted: #a5a5a5; --line: #303030; --soft: #262626;
+    --accent: #5aa5f5; --on-accent: #0c1a2a; --ok: #7ddc90; --ok-bg: #16301c; --warn: #ffcf7a; --warn-bg: #35280f;
+    --p1: #338ced; --p2: #e76624; --p3: #00a888;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 14px 48px; display: grid; gap: 14px; }
+header { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+h1 { font-size: 21px; margin: 0; }
+h2 { font-size: 16px; margin: 0 0 4px; }
+p { margin: 0; }
+.muted { color: var(--muted); font-size: 13px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
+.phases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.phase .big { font-size: 25px; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+.phase { padding: 11px; overflow-wrap: anywhere; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--soft); border-radius: 10px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+button.link { border: 0; background: none; color: var(--accent); padding: 4px 6px; min-height: 32px; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-height: 40px; width: 100%; font-size: 16px; }
+.row { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-top: 1px solid var(--line); }
+.row:first-child { border-top: 0; }
+.row .icon { font-size: 21px; line-height: 1.2; width: 26px; text-align: center; flex: none; }
+.row .mid { flex: 1; min-width: 0; }
+.row .name { font-weight: 600; overflow-wrap: anywhere; }
+.row .right { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--soft); color: var(--muted); }
+.badge.on { background: var(--ok-bg); color: var(--ok); }
+.chips, .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.chips button { font-size: 13px; padding: 5px 11px; min-height: 34px; border-radius: 99px; }
+form.inline { display: flex; gap: 6px; margin-top: 8px; }
+.note { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 9px 12px; font-size: 14px; margin-top: 10px; }
+.steps { display: flex; gap: 6px; margin: 12px 0; }
+.steps span { flex: 1; text-align: center; padding: 8px 2px; border-radius: 9px; background: var(--soft); color: var(--muted); font-size: 13px; }
+.steps span.done { background: var(--ok-bg); color: var(--ok); font-weight: 600; }
+.steps span.now { outline: 2px solid var(--accent); color: var(--text); }
+summary { cursor: pointer; font-weight: 600; }
+details > :not(summary) { margin-top: 10px; }
+label { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 3px; }
+.chart { position: relative; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.tip { position: absolute; top: 0; pointer-events: none; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; font-size: 13px; box-shadow: 0 2px 10px #0003; white-space: nowrap; }
+.err { background: var(--warn-bg); color: var(--warn); border-radius: 10px; padding: 9px 12px; }
+[hidden] { display: none !important; }
+@media (max-width: 480px) { .row .chips { margin-right: -70px; } .phase .big { font-size: 20px; } .phase { padding: 9px; } .phases { gap: 6px; } .phase .muted { font-size: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>Grote verbruikers</h1><p class="muted" id="status">Laden…</p></div>
+    <button class="primary" id="teachBtn">Apparaat inleren</button>
+  </header>
+  <div class="err" id="err" role="alert" hidden></div>
+  <section class="card" id="teach" hidden aria-live="polite"></section>
+  <section class="phases" id="phases"></section>
+  <section class="card" id="baseHint" hidden></section>
+  <section class="card" id="devices"></section>
+  <section class="card" id="unknown"></section>
+  <section class="card"><h2>Afgelopen 24 uur per fase</h2><div class="chart" id="chart"></div></section>
+  <section class="card" id="recent"></section>
+  <details class="card" id="settings"><summary>Instellingen</summary><div id="settingsBody"></div></details>
+  <details class="card"><summary>Hoe werkt dit?</summary>
+    <div>
+      <p>De add-on kijkt alleen naar het vermogen per fase. Springt dat ineens omhoog en later weer even ver omlaag, dan was dat één apparaat. Dezelfde sprong op dezelfde fase telt als hetzelfde apparaat.</p><br>
+      <p>Alles onder de ingestelde grens wordt weggelaten, zodat je alleen kachels, boilers en andere grote dingen ziet.</p><br>
+      <p>Iets dat altijd aan staat maakt geen sprong en is dus onzichtbaar. Zet zo'n apparaat één keer uit en weer aan, of gebruik <b>Apparaat inleren</b>.</p><br>
+      <p>Twee apparaten met precies hetzelfde vermogen op dezelfde fase kan hij niet uit elkaar houden. De kWh per dag is een schatting op basis van herkende aan- en uitmomenten.</p>
+    </div>
+  </details>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const COLORS = { 1: "var(--p1)", 2: "var(--p2)", 3: "var(--p3)" };
+let S = null, chartData = null, cands = null, teachForm = false;
+
+// Alle tekst gaat via textContent, dus namen kunnen nooit HTML worden
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "class") e.className = v;
+    else if (k === "value") e.value = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const kw = (w) => w == null ? "–" : Math.abs(w) >= 1000 ? (w / 1000).toFixed(1).replace(".", ",") + " kW" : Math.round(w) + " W";
+const num = (v, d) => v.toFixed(d).replace(".", ",");
+const dur = (s) => {
+  if (s < 90) return Math.round(s) + " s";
+  const m = Math.round(s / 60);
+  if (m < 60) return m + " min";
+  if (m < 1440) return Math.floor(m / 60) + " u " + String(m % 60).padStart(2, "0");
+  return num(m / 1440, 1) + " dagen";
+};
+const clock = (t) => new Date(t * 1000).toLocaleTimeString("nl-NL", { hour: "2-digit", minute: "2-digit", timeZone: S.tz });
+const when = (t) => {
+  const f = (x) => new Date(x * 1000).toLocaleDateString("nl-NL", { timeZone: S.tz });
+  if (f(t) === f(S.now)) return clock(t);
+  if (f(t) === f(S.now - 86400)) return "gisteren " + clock(t);
+  return new Date(t * 1000).toLocaleDateString("nl-NL", { day: "numeric", month: "short", timeZone: S.tz }) + " " + clock(t);
+};
+const phasesText = (ps) => ps.length === 1 ? "L" + ps[0] : ps.map((p) => "L" + p).join(" + ");
+const dot = (p) => h("span", { class: "dot", style: "background:" + COLORS[p] });
+
+function fail(e) { $("err").textContent = e.message || String(e); $("err").hidden = false; }
+async function api(path, body) {
+  const r = await fetch("api/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {});
+  if (!r.ok) throw new Error((await r.text()).slice(0, 200) || "Fout " + r.status);
+  return r.json();
+}
+async function act(path, body) {
+  try { S = await api(path, body); $("err").hidden = true; document.activeElement?.blur(); render(); return true; } catch (e) { fail(e); return false; }
+}
+// Niet hertekenen terwijl iemand in dit blok typt
+const typing = (el) => el.contains(document.activeElement) && /^(INPUT|SELECT)$/.test(document.activeElement.tagName);
+function put(id, ...kids) { const el = $(id); if (typing(el)) return; el.replaceChildren(...kids.flat().filter(Boolean)); }
+
+function nameForm(label, onSave, value = "") {
+  const inp = h("input", { placeholder: "Naam, bijv. kachel woonkamer", "aria-label": label, maxlength: 60 });
+  inp.value = value;
+  return h("form", { class: "inline", onsubmit: (e) => { e.preventDefault(); if (inp.value.trim()) onSave(inp.value.trim()); } },
+    inp, h("button", { class: "primary" }, "Opslaan"));
+}
+const facts = (x) => [
+  phasesText(x.phases) + (x.phases.length > 1 ? ` (${kw(x.watts)} per fase)` : ""),
+  x.count ? `${x.count}× gezien` : "nog niet gezien sinds het inleren",
+  x.dur_s && !x.on ? "meestal " + dur(x.dur_s) + " aan" : "",
+  x.when,
+  x.last && !x.on ? "laatst " + when(x.last) : "",
+].filter(Boolean).join(" · ");
+const badge = (x) => x.on ? h("span", { class: "badge on" }, "● aan sinds " + when(x.on_since)) : h("span", { class: "badge" }, "uit");
+const right = (x) => h("div", { class: "right" }, h("div", { class: "name" }, kw(x.total_w)), x.kwh_day >= 0.05 ? h("div", { class: "muted" }, "± " + num(x.kwh_day, 1) + " kWh/dag") : null);
+
+function deviceRow(d) {
+  const extra = h("div", { hidden: true },
+    nameForm("Nieuwe naam", (name) => act("device", { action: "rename", old: d.name, name }), d.name),
+    h("div", { class: "actions" }, h("button", { class: "link", onclick: () => act("device", { action: "delete", ids: d.sig_ids }) }, "Naam weghalen")));
+  return h("div", { class: "row" }, h("div", { class: "icon" }, d.icon),
+    h("div", { class: "mid" }, h("div", { class: "name" }, d.name), badge(d), h("div", { class: "muted" }, facts(d)),
+      h("button", { class: "link", style: "padding-left:0", onclick: () => { extra.hidden = !extra.hidden; if (!extra.hidden) extra.querySelector("input").focus(); } }, "Wijzigen"), extra),
+    right(d));
+}
+function unknownRow(u) {
+  const key = { phases: u.phases, watts: u.watts };
+  const save = (name) => act("device", { action: "name", name, ...key });
+  const form = h("div", { hidden: true }, nameForm("Naam voor dit apparaat", save));
+  return h("div", { class: "row" }, h("div", { class: "icon" }, u.guesses[0]?.icon || "❔"),
+    h("div", { class: "mid" },
+      h("div", { class: "name" }, u.guesses[0] ? "Misschien: " + u.guesses[0].name.toLowerCase() : "Onbekend apparaat"),
+      badge(u), h("div", { class: "muted" }, facts(u)),
+      h("div", { class: "chips" }, u.guesses.slice(0, 2).map((g) => h("button", { onclick: () => save(g.name) }, g.icon + " " + g.name)),
+        h("button", { onclick: () => { form.hidden = !form.hidden; if (!form.hidden) form.querySelector("input").focus(); } }, "✏️ Eigen naam"),
+        h("button", { class: "link", onclick: () => act("device", { action: "ignore", ...key }) }, "Negeren")), form),
+    right(u));
+}
+
+function renderTeach() {
+  const el = $("teach"), t = S.teach;
+  $("teachBtn").hidden = !!t || teachForm;
+  el.hidden = !t && !teachForm;
+  if (el.hidden) return;
+  if (!t) {
+    if (typing(el)) return;
+    const names = ["Kachel", "Boiler", "Badkamerkachel", "Oven", "Wasmachine"];
+    const start = async (name) => { if (await act("teach", { action: "start", name })) { teachForm = false; render(); } };
+    return put("teach", h("h2", {}, "Welk apparaat wil je inleren?"),
+      h("p", { class: "muted" }, "Je zet het straks twee keer aan en uit. Laat andere grote apparaten zo lang met rust en zet een thermostaat op zijn hoogst, anders slaat hij zelf af."),
+      nameForm("Naam van het apparaat", start), h("div", { class: "chips" }, names.map((n) => h("button", { onclick: () => start(n) }, n))),
+      h("div", { class: "actions" }, h("button", { class: "link", onclick: () => { teachForm = false; render(); } }, "Annuleren")));
+  }
+  const b = t.best, flips = b ? b.flips : 0, moving = S.phases.some((p) => p.moving);
+  const startedOn = b && (b.on === (flips % 2 === 1)); // eerste stap was aanzetten
+  const labels = !b || startedOn ? ["aan", "uit", "aan", "uit"] : ["uit", "aan", "uit", "aan"];
+  let todo;
+  if (t.sure) todo = "Gevonden! Klopt dit, sla het dan op.";
+  else if (moving) todo = "Er verandert iets, even laten staan…";
+  else if (!b) todo = `Zet ${t.name} nu aan. Staat hij al aan, zet hem dan juist uit.`;
+  else todo = `Gezien. Zet hem nu weer ${b.on ? "uit" : "aan"}.`;
+  put("teach", h("h2", {}, "Inleren: " + t.name), h("p", { style: "font-size:17px;font-weight:600;margin-top:6px" }, todo),
+    h("p", { class: "muted" }, "Wacht na elke keer schakelen tot het volgende vakje groen wordt. Dat duurt ongeveer een halve minuut."),
+    h("div", { class: "steps" }, labels.map((l, i) => h("span", { class: i < flips ? "done" : i === flips ? "now" : "" }, (i < flips ? "✓ " : "") + l))),
+    b ? h("p", {}, `Gemeten: ${kw(b.watts * b.phases.length)} op ${phasesText(b.phases)}`) : null,
+    !b && t.waiting_s > 120 ? h("div", { class: "note" }, "Nog niets gezien. Gebruikt het apparaat minder dan 300 W, dan is het te klein om te herkennen. Een vaatwasser of wasmachine verwarmt pas na een paar minuten: laat die gewoon draaien en geef hem daarna een naam in de lijst.") : null,
+    h("div", { class: "actions" },
+      h("button", { class: "primary", disabled: !t.can_save, onclick: () => act("teach", { action: "save" }) }, t.sure || !t.can_save ? "Opslaan" : "Nu al opslaan"),
+      h("button", { onclick: () => act("teach", { action: "cancel" }) }, "Stoppen")));
+}
+
+function render() {
+  if (!S) return;
+  const hrs = (S.now - S.since) / 3600;
+  $("status").textContent = !S.connected ? "Geen verbinding met Home Assistant, wordt opnieuw geprobeerd…"
+    : !S.phases.length ? "Geen fase-sensoren gevonden" : S.learning ? `Geschiedenis bekijken… ${Math.round(S.progress * 100)}%`
+    : `Kijkt mee sinds ${when(S.since)} (${hrs < 48 ? Math.round(hrs) + " uur" : Math.round(hrs / 24) + " dagen"})`;
+  renderTeach();
+  put("phases", S.phases.map((p) => {
+    return h("div", { class: "card phase" }, h("div", { class: "muted" }, dot(p.phase), "Fase L" + p.phase), h("div", { class: "big" }, kw(p.w)),
+      p.on.length ? p.on.map((o) => h("div", { class: "muted" }, "● " + (o.name || "onbekend") + " " + kw(o.watts))) : h("div", { class: "muted" }, "niets groots herkend"));
+  }));
+  if (!S.phases.length) put("phases", h("div", { class: "card", style: "grid-column:1/-1" }, "Kies hieronder bij Instellingen welke sensoren het vermogen van L1, L2 en L3 meten."));
+
+  // Vast verbruik waar geen herkend apparaat tegenover staat
+  const base = S.phases.map((p) => ({ p: p.phase, hours: p.base?.hours || 0, w: (p.base?.w || 0) - p.on.reduce((s, o) => s + o.watts, 0) }))
+    .filter((x) => x.hours >= 6 && x.w >= S.min_w);
+  $("baseHint").hidden = !base.length;
+  if (base.length) put("baseHint", h("h2", {}, "Staat altijd aan"),
+    h("p", {}, base.map((x) => `L${x.p}: ${kw(x.w)}`).join(" · ")),
+    h("p", { class: "muted" }, "Dit verbruik gaat (bijna) nooit uit en is nog niet herkend. Weet je wat het kan zijn? Druk op Apparaat inleren, zet het even uit en weer aan, en het komt in de lijst."));
+
+  put("devices", h("h2", {}, "Jouw apparaten"), S.devices.length ? h("div", {}, S.devices.map(deviceRow))
+    : h("p", { class: "muted" }, "Nog niets benoemd. Geef hieronder een patroon een naam, of druk op Apparaat inleren."));
+
+  const often = S.unknown.filter((u) => u.count > 1 || u.on), once = S.unknown.filter((u) => !(u.count > 1 || u.on));
+  const wasOpen = $("unknown").querySelector("details.once")?.open;
+  put("unknown", h("h2", {}, "Gevonden, nog zonder naam"),
+    h("p", { class: "muted" }, "De namen zijn een gok op basis van vermogen en duur. Tik op de juiste."),
+    often.length ? h("div", {}, often.map(unknownRow)) : h("p", { class: "muted", style: "margin-top:8px" }, "Nog niets dat vaker terugkomt. Dit vult zich vanzelf."),
+    once.length ? h("details", { class: "once", open: wasOpen }, h("summary", { class: "muted" }, `Eén keer gezien (${once.length})`), h("div", {}, once.map(unknownRow))) : null,
+    S.ignored.length ? h("details", {}, h("summary", { class: "muted" }, `Genegeerd (${S.ignored.length})`), h("div", {}, S.ignored.map((i) =>
+      h("div", { class: "row" }, h("div", { class: "mid" }, `${kw(i.watts)} op ${phasesText(i.phases)}`), h("button", { class: "link", onclick: () => act("device", { action: "delete", ids: [i.id] }) }, "Terugzetten"))))) : null);
+
+  put("recent", h("h2", {}, "Zojuist"), S.recent.length ? h("div", {}, S.recent.map((r) => h("div", { class: "row", style: "padding:7px 0" },
+    h("span", { class: "muted", style: "min-width:104px" }, when(r.t)), h("span", { class: "mid" }, r.phases.map(dot), `${phasesText(r.phases)} ${r.watts > 0 ? "aan" : "uit"}`, r.name ? h("b", {}, " " + r.name) : ""),
+    h("span", { class: "right" }, (r.watts > 0 ? "+" : "−") + kw(Math.abs(r.watts * r.phases.length)))))) : h("p", { class: "muted" }, "Nog geen grote sprongen gezien."));
+}
+
+async function renderSettings() {
+  if (!cands) try { cands = await api("candidates"); } catch (e) { return fail(e); }
+  const opts = (cur) => [h("option", { value: "" }, "(niet gebruiken)"), ...cands.map((c) => { const o = h("option", { value: c.id }, `${c.name} (${c.state} ${c.unit || ""})`); o.selected = c.id === cur; return o; })];
+  const sel = [1, 2, 3].map((p) => h("select", { id: "src" + p, "aria-label": "Sensor voor L" + p }, opts(S.sources.used[p])));
+  const min = h("input", { type: "number", min: 300, max: 5000, step: 50, value: S.min_w, id: "minw" });
+  put("settingsBody",
+    h("p", { class: "muted" }, S.sources.auto ? "De fases zijn automatisch gevonden. Klopt er iets niet, kies ze dan zelf." : "Je hebt de fases zelf gekozen."),
+    S.sources.amps ? h("div", { class: "note" }, "Er wordt met ampères gerekend. Een sensor in watt werkt veel nauwkeuriger.") : null,
+    sel.map((s, i) => [h("label", { for: "src" + (i + 1) }, "Fase L" + (i + 1)), s]).flat(),
+    h("div", { class: "actions" },
+      h("button", { onclick: async () => { if (await act("settings", { sources: Object.fromEntries(sel.map((s, i) => [i + 1, s.value])) })) setTimeout(load, 1500); } }, "Fases opslaan"),
+      !S.sources.auto && h("button", { onclick: async () => { if (await act("settings", { sources: null })) setTimeout(() => load().then(renderSettings), 1500); } }, "Weer automatisch")),
+    h("p", { class: "muted", style: "margin-top:6px" }, "Andere fases kiezen? Dan wordt de geschiedenis opnieuw bekeken. Je namen blijven bewaard."),
+    h("label", { for: "minw" }, "Vanaf hoeveel watt is iets groot?"), min,
+    h("div", { class: "actions" }, h("button", { onclick: () => act("settings", { min_w: +min.value }) }, "Grens opslaan")));
+}
+
+const NS = "http://www.w3.org/2000/svg";
+function s(tag, a, text) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (text != null) e.textContent = text; return e; }
+function renderChart() {
+  const box = $("chart"), d = chartData;
+  if (!S || !d || !Object.keys(d).length) return box.replaceChildren(h("p", { class: "muted" }, "Nog geen metingen."));
+  const W = Math.max(300, box.clientWidth), L = 44, R = 8, H = 92, GAP = 24, ps = Object.keys(d), t1 = S.now, t0 = t1 - 86400;
+  const top = Math.max(1000, ...ps.flatMap((p) => d[p].map((x) => x[1]))), tick = top > 9000 ? 5000 : top > 3500 ? 2000 : 1000, max = Math.ceil(top / tick) * tick;
+  const X = (t) => L + ((t - t0) / 86400) * (W - L - R), total = ps.length * (H + GAP) + 16;
+  const svg = s("svg", { viewBox: `0 0 ${W} ${total}`, role: "img", "aria-label": "Vermogen per fase, afgelopen 24 uur" });
+  ps.forEach((p, i) => {
+    const y0 = i * (H + GAP) + GAP, Y = (w) => y0 + H - (Math.max(0, w) / max) * H;
+    svg.append(s("text", { x: L, y: y0 - 7, fill: "var(--text)", "font-size": 13, "font-weight": 600 }, "L" + p));
+    for (let w = 0; w <= max; w += tick) {
+      svg.append(s("line", { x1: L, x2: W - R, y1: Y(w), y2: Y(w), stroke: "var(--line)" }));
+      svg.append(s("text", { x: L - 6, y: Y(w) + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": 11 }, w / 1000 + (w === max ? " kW" : "")));
+    }
+    let path = "", prev = 0;
+    for (const [t, w] of d[p]) { if (t < t0) continue; path += (t - prev > 900 ? "M" : "L") + X(t).toFixed(1) + " " + Y(w).toFixed(1); prev = t; }
+    svg.append(s("path", { d: path, fill: "none", stroke: COLORS[p], "stroke-width": 2, "stroke-linejoin": "round" }));
+  });
+  for (let k = 0; k <= 4; k++) svg.append(s("text", { x: X(t0 + k * 21600), y: total - 3, "text-anchor": k === 0 ? "start" : k === 4 ? "end" : "middle", fill: "var(--muted)", "font-size": 11 }, clock(t0 + k * 21600)));
+  const cross = s("line", { y1: GAP, y2: total - 18, stroke: "var(--muted)", visibility: "hidden" }), tip = h("div", { class: "tip", hidden: true });
+  svg.append(cross);
+  svg.addEventListener("pointermove", (e) => {
+    const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * W;
+    if (x < L || x > W - R) return;
+    const t = t0 + ((x - L) / (W - L - R)) * 86400;
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(h("b", {}, clock(t)), ...ps.map((p) => { const pt = d[p].reduce((a, b) => Math.abs(b[0] - t) < Math.abs(a[0] - t) ? b : a); return h("div", {}, dot(p), `L${p} ${Math.abs(pt[0] - t) < 900 ? kw(pt[1]) : "–"}`); }));
+    tip.hidden = false; tip.style.left = Math.min(Math.max(0, x + 12), W - tip.offsetWidth - 4) + "px";
+  });
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  box.replaceChildren(svg, tip);
+}
+
+async function load() { try { S = await api("state"); $("err").hidden = true; render(); } catch (e) { fail(new Error("Add-on antwoordt niet: " + e.message)); } }
+async function loadChart() { try { chartData = await api("chart"); renderChart(); } catch { /* volgende keer */ } }
+$("teachBtn").addEventListener("click", () => { teachForm = true; render(); $("teach").querySelector("input").focus(); });
+$("settings").addEventListener("toggle", (e) => { if (e.target.open) { cands = null; renderSettings(); } });
+addEventListener("resize", renderChart);
+load().then(loadChart);
+setInterval(() => { if (!document.hidden && !openForm()) load(); }, 4000);
+setInterval(() => { if (!document.hidden) loadChart(); }, 60000);
+// Een opengeklapt naamveld niet onder iemands vingers wegtekenen
+function openForm() { return [...document.querySelectorAll("#devices form, #unknown form")].some((f) => !f.closest("[hidden]")) && !S?.teach; }
+</script>
+</body>
+</html>
